@@ -1,0 +1,211 @@
+@model EmployeeDashboardViewModel
+@{
+    ViewData["Title"] = "My Workspace";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Welcome, @Model.CurrentUser.FullName</h2>
+        <p class="text-muted mb-0">
+            Department: <strong>@(Model.CurrentUser.DepartmentName ?? "General")</strong> &bull;
+            Showing only assets you are explicitly authorized to access.
+        </p>
+    </div>
+    <div class="d-flex align-items-center gap-2 px-3 py-2 bg-white border rounded-pill shadow-sm">
+        <span class="live-dot"></span>
+        <span class="small fw-semibold text-secondary" id="emp-api-status">Syncing fleet status...</span>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="tf-stat-card">
+            <div class="tf-stat-label">Authorized Assets</div>
+            <div class="tf-stat-value">@Model.TotalVisible</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="tf-stat-card">
+            <div class="tf-stat-label text-success">Available to Checkout</div>
+            <div class="tf-stat-value text-success">@Model.AvailableCount</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="tf-stat-card">
+            <div class="tf-stat-label text-warning">My Active Checkouts</div>
+            <div class="tf-stat-value" style="color: #b45309;">@Model.CheckedOutCount</div>
+        </div>
+    </div>
+</div>
+
+<!-- Permitted Assets Table -->
+<div class="tf-card mb-4">
+    <div class="tf-card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-shield-check me-2 text-success"></i>Authorized Assets</span>
+        <span class="badge bg-light text-secondary border fw-normal">@Model.PermittedAssets.Count items visible</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table tf-table mb-0">
+            <thead>
+                <tr>
+                    <th>Asset Tag</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Access Tier</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.PermittedAssets.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            No assets are currently assigned to your account. Contact an administrator to request access.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var asset in Model.PermittedAssets)
+                    {
+                        var badgeClass = asset.Status switch
+                        {
+                            AssetStatus.Available => "badge-available",
+                            AssetStatus.CheckedOut => "badge-checkedout",
+                            AssetStatus.Maintenance => "badge-maintenance",
+                            _ => "badge-retired"
+                        };
+                        <tr>
+                            <td class="fw-bold text-dark">@asset.AssetTag</td>
+                            <td>
+                                <div class="fw-semibold text-dark">@asset.AssetName</div>
+                                @if (!string.IsNullOrEmpty(asset.Description))
+                                {
+                                    <div class="small text-muted text-truncate" style="max-width: 240px;">@asset.Description</div>
+                                }
+                            </td>
+                            <td>@asset.CategoryName</td>
+                            <td>@asset.DepartmentName</td>
+                            <td><span class="badge @badgeClass">@asset.Status</span></td>
+                            <td>
+                                @if (asset.PermissionLevel == PermissionLevel.Manage)
+                                {
+                                    <span class="badge bg-dark text-white">Manage</span>
+                                }
+                                else if (asset.PermissionLevel == PermissionLevel.Checkout)
+                                {
+                                    <span class="badge badge-available">Checkout</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-secondary border">View Only</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="AssetDetails" asp-route-id="@asset.Id" class="btn btn-sm btn-outline-secondary">
+                                        Details
+                                    </a>
+                                    @if (asset.PermissionLevel == PermissionLevel.Manage)
+                                    {
+                                        <a asp-action="ManageAsset" asp-route-id="@asset.Id" class="btn btn-sm btn-outline-dark">
+                                            Manage
+                                        </a>
+                                    }
+                                    @if (asset.Status == AssetStatus.Available && asset.PermissionLevel != PermissionLevel.View)
+                                    {
+                                        <a asp-action="Checkout" asp-route-id="@asset.Id" class="btn btn-sm btn-emerald">
+                                            Checkout
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- My Checkout History -->
+<div class="tf-card">
+    <div class="tf-card-header">
+        <i class="bi bi-clock-history me-2 text-success"></i>My Checkout History
+    </div>
+    <div class="table-responsive">
+        <table class="table tf-table mb-0">
+            <thead>
+                <tr>
+                    <th>Asset</th>
+                    <th>Checked Out</th>
+                    <th>Expected Return</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.MyCheckouts.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">You have not checked out any assets yet.</td></tr>
+                }
+                else
+                {
+                    @foreach (var log in Model.MyCheckouts)
+                    {
+                        <tr>
+                            <td>
+                                <span class="fw-semibold text-dark">@log.AssetTag</span>
+                                <div class="small text-muted">@log.AssetName</div>
+                            </td>
+                            <td class="small">@log.CheckoutDate.ToString("MMM dd, yyyy")</td>
+                            <td class="small">@(log.ExpectedReturnDate?.ToString("MMM dd, yyyy") ?? "—")</td>
+                            <td>
+                                @if (log.Status == CheckoutStatus.Returned)
+                                {
+                                    <span class="badge badge-available">Returned</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-checkedout">@log.Status</span>
+                                }
+                            </td>
+                            <td class="small text-muted">@(log.Notes ?? "—")</td>
+                            <td class="text-end">
+                                @if (log.Status == CheckoutStatus.CheckedOut)
+                                {
+                                    <form asp-action="ReturnAsset" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="checkoutId" value="@log.Id" />
+                                        <input type="hidden" name="notes" value="Returned by employee" />
+                                        <button type="submit" class="btn btn-sm btn-outline-emerald">Return Asset</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const el = document.getElementById('emp-api-status');
+            try {
+                const res = await fetch('/api/assets/status');
+                const data = await res.json();
+                const avail = data.statusBreakdown.find(s => s.status === 'Available')?.count ?? 0;
+                el.textContent = `Live Fleet: ${avail} / ${data.totalAssets} Available`;
+            } catch {
+                el.textContent = 'Live status unavailable';
+            }
+        });
+    </script>
+}

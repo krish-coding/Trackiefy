@@ -1,0 +1,96 @@
+@model Asset
+@{
+    ViewData["Title"] = $"Asset Details - {Model.AssetTag}";
+    var history = ViewBag.CheckoutHistory as List<CheckoutLog> ?? new List<CheckoutLog>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">@Model.AssetName</h2>
+        <p class="text-muted mb-0">@Model.GetStatusSummary()</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Workspace
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="tf-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Specifications &amp; Status</h5>
+            <dl class="row mb-0 small">
+                <dt class="col-sm-5 text-muted">Asset Tag</dt>
+                <dd class="col-sm-7 fw-semibold text-dark">@Model.AssetTag</dd>
+
+                <dt class="col-sm-5 text-muted">Category</dt>
+                <dd class="col-sm-7">@Model.CategoryName</dd>
+
+                <dt class="col-sm-5 text-muted">Department</dt>
+                <dd class="col-sm-7">@Model.DepartmentName</dd>
+
+                <dt class="col-sm-5 text-muted">Status</dt>
+                <dd class="col-sm-7"><span class="badge badge-available">@Model.Status</span></dd>
+
+                <dt class="col-sm-5 text-muted">Condition</dt>
+                <dd class="col-sm-7">@Model.Condition</dd>
+
+                <dt class="col-sm-5 text-muted">Your Access</dt>
+                <dd class="col-sm-7"><span class="badge bg-light text-dark border">@Model.PermissionLevel</span></dd>
+
+                <dt class="col-sm-5 text-muted">Description</dt>
+                <dd class="col-sm-7">@(Model.Description ?? "No description provided.")</dd>
+            </dl>
+
+            <div class="mt-4 d-grid gap-2">
+                @if (Model.Status == AssetStatus.Available && Model.PermissionLevel != PermissionLevel.View)
+                {
+                    <a asp-action="Checkout" asp-route-id="@Model.Id" class="btn btn-emerald">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Checkout This Asset
+                    </a>
+                }
+                @if (Model.PermissionLevel == PermissionLevel.Manage)
+                {
+                    <a asp-action="ManageAsset" asp-route-id="@Model.Id" class="btn btn-outline-dark">
+                        <i class="bi bi-sliders me-1"></i>Manage Asset Status &amp; Condition
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="tf-card h-100">
+            <div class="tf-card-header">Asset Checkout History</div>
+            <div class="table-responsive">
+                <table class="table tf-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Checked Out</th>
+                            <th>Returned</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!history.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-4">No checkout history for this asset.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var h in history)
+                            {
+                                <tr>
+                                    <td>@h.EmployeeName</td>
+                                    <td class="small">@h.CheckoutDate.ToString("MMM dd, yyyy")</td>
+                                    <td class="small">@(h.ActualReturnDate?.ToString("MMM dd, yyyy") ?? "—")</td>
+                                    <td><span class="badge bg-light text-dark border">@h.Status</span></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,96 @@
+@model CreateAssetViewModel
+@{
+    ViewData["Title"] = "Register Asset";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold mb-0">Register New Asset</h2>
+            <a asp-action="Assets" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to Assets
+            </a>
+        </div>
+
+        <div class="tf-card p-4">
+            <form asp-action="CreateAsset" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="AssetTag" class="form-label fw-semibold small"></label>
+                        <input asp-for="AssetTag" class="form-control text-uppercase" placeholder="IT-LAP-003" />
+                        <span asp-validation-for="AssetTag" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="AssetName" class="form-label fw-semibold small"></label>
+                        <input asp-for="AssetName" class="form-control" placeholder="e.g. MacBook Pro 16" />
+                        <span asp-validation-for="AssetName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label fw-semibold small"></label>
+                        <textarea asp-for="Description" class="form-control" rows="2" placeholder="Specifications, serial number, or notes..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId" class="form-label fw-semibold small"></label>
+                        <select asp-for="CategoryId" class="form-select">
+                            <option value="">-- Select Category --</option>
+                            @foreach (var c in Model.Categories)
+                            {
+                                <option value="@c.Id">@c.CategoryName</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DepartmentId" class="form-label fw-semibold small"></label>
+                        <select asp-for="DepartmentId" class="form-select">
+                            <option value="">-- Select Department --</option>
+                            @foreach (var d in Model.Departments)
+                            {
+                                <option value="@d.Id">@d.DepartmentName (@d.DepartmentCode)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Condition" class="form-label fw-semibold small"></label>
+                        <select asp-for="Condition" class="form-select">
+                            @foreach (var cond in Enum.GetNames(typeof(AssetCondition)))
+                            {
+                                <option value="@cond">@cond</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="PurchasePrice" class="form-label fw-semibold small">Purchase Price (₹)</label>
+                        <input asp-for="PurchasePrice" type="number" step="0.01" class="form-control" placeholder="0.00" />
+                        <span asp-validation-for="PurchasePrice" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="PurchaseDate" class="form-label fw-semibold small"></label>
+                        <input asp-for="PurchaseDate" type="date" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <a asp-action="Assets" class="btn btn-light border">Cancel</a>
+                    <button type="submit" class="btn btn-emerald px-4">
+                        <i class="bi bi-check2-circle me-1"></i>Register Asset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

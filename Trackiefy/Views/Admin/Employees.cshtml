@@ -1,0 +1,82 @@
+@model List<User>
+@{
+    ViewData["Title"] = "Employees";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Employee Directory</h2>
+        <p class="text-muted mb-0">Onboard employees and assign item-level or department-level permissions.</p>
+    </div>
+    <a asp-action="CreateEmployee" class="btn btn-emerald">
+        <i class="bi bi-person-plus me-1"></i>Onboard Employee
+    </a>
+</div>
+
+<div class="tf-card">
+    <div class="table-responsive">
+        <table class="table tf-table mb-0">
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-5">No employees onboarded yet.</td></tr>
+                }
+                else
+                {
+                    @foreach (var emp in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold text-dark">@emp.FullName</td>
+                            <td><code>@emp.Username</code></td>
+                            <td>@emp.Email</td>
+                            <td>@(emp.DepartmentName ?? "Unassigned")</td>
+                            <td>
+                                @if (emp.IsActive)
+                                {
+                                    <span class="badge badge-available">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-retired">Inactive</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="ManagePermissions" asp-route-id="@emp.Id" class="btn btn-sm btn-outline-emerald">
+                                        <i class="bi bi-shield-lock me-1"></i>Permissions
+                                    </a>
+                                    <form asp-action="ToggleEmployeeStatus" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@emp.Id" />
+                                        <input type="hidden" name="isActive" value="@((!emp.IsActive).ToString().ToLowerInvariant())" />
+                                        <button type="submit" class="btn btn-sm @(emp.IsActive ? "btn-outline-secondary" : "btn-outline-success")">
+                                            @(emp.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                    <form asp-action="DeleteEmployee" method="post" class="d-inline"
+                                          onsubmit="return confirm('Permanently delete @emp.FullName and all their permissions/logs?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@emp.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,98 @@
+@model Asset
+@{
+    ViewData["Title"] = "Edit Asset";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    var departments = ViewBag.Departments as List<Department> ?? new List<Department>();
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold mb-0">Edit Asset — @Model.AssetTag</h2>
+            <a asp-action="Assets" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to Assets
+            </a>
+        </div>
+
+        <div class="tf-card p-4">
+            <form asp-action="EditAsset" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="AssetTag" />
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">Asset Tag</label>
+                        <input value="@Model.AssetTag" class="form-control bg-light" readonly />
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="AssetName" class="form-label fw-semibold small"></label>
+                        <input asp-for="AssetName" class="form-control" />
+                        <span asp-validation-for="AssetName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label fw-semibold small"></label>
+                        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId" class="form-label fw-semibold small">Category</label>
+                        <select asp-for="CategoryId" class="form-select">
+                            @foreach (var c in categories)
+                            {
+                                <option value="@c.Id">@c.CategoryName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DepartmentId" class="form-label fw-semibold small">Department</label>
+                        <select asp-for="DepartmentId" class="form-select">
+                            @foreach (var d in departments)
+                            {
+                                <option value="@d.Id">@d.DepartmentName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Status" class="form-label fw-semibold small"></label>
+                        <select asp-for="Status" asp-items="Html.GetEnumSelectList<AssetStatus>()" class="form-select"></select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Condition" class="form-label fw-semibold small"></label>
+                        <select asp-for="Condition" asp-items="Html.GetEnumSelectList<AssetCondition>()" class="form-select"></select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="PurchasePrice" class="form-label fw-semibold small">Purchase Price (₹)</label>
+                        <input asp-for="PurchasePrice" type="number" step="0.01" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PurchaseDate" class="form-label fw-semibold small"></label>
+                        <input asp-for="PurchaseDate" type="date" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="form-check mb-2">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label fw-semibold small">Asset is Active</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <a asp-action="Assets" class="btn btn-light border">Cancel</a>
+                    <button type="submit" class="btn btn-emerald px-4">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

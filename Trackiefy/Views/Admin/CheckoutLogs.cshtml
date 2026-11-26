@@ -1,0 +1,95 @@
+@model List<CheckoutLog>
+@{
+    ViewData["Title"] = "Checkout Audit Logs";
+    var statusFilter = ViewBag.StatusFilter as string;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Checkout Audit Logs</h2>
+        <p class="text-muted mb-0">Complete allocation trail across all departments and employees.</p>
+    </div>
+
+    <form method="get" asp-action="CheckoutLogs" class="d-flex gap-2">
+        <select name="status" class="form-select form-select-sm" style="width: 170px;" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            @foreach (var s in Enum.GetNames(typeof(CheckoutStatus)))
+            {
+                <option value="@s" selected="@(statusFilter == s)">@s</option>
+            }
+        </select>
+        @if (!string.IsNullOrEmpty(statusFilter))
+        {
+            <a asp-action="CheckoutLogs" class="btn btn-sm btn-outline-secondary">Reset</a>
+        }
+    </form>
+</div>
+
+<div class="tf-card">
+    <div class="table-responsive">
+        <table class="table tf-table mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Asset</th>
+                    <th>Employee</th>
+                    <th>Checked Out</th>
+                    <th>Expected Return</th>
+                    <th>Actual Return</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="9" class="text-center text-muted py-5">No checkout logs found.</td></tr>
+                }
+                else
+                {
+                    @foreach (var log in Model)
+                    {
+                        <tr>
+                            <td class="text-muted small">@log.Id</td>
+                            <td>
+                                <span class="fw-semibold text-dark">@log.AssetTag</span>
+                                <div class="small text-muted">@log.AssetName</div>
+                            </td>
+                            <td>@log.EmployeeName</td>
+                            <td class="small">@log.CheckoutDate.ToString("MMM dd, yyyy")</td>
+                            <td class="small">@(log.ExpectedReturnDate?.ToString("MMM dd, yyyy") ?? "—")</td>
+                            <td class="small">@(log.ActualReturnDate?.ToString("MMM dd, yyyy") ?? "—")</td>
+                            <td>
+                                @if (log.Status == CheckoutStatus.Returned)
+                                {
+                                    <span class="badge badge-available">Returned</span>
+                                }
+                                else if (log.IsOverdue)
+                                {
+                                    <span class="badge bg-danger">Overdue</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-checkedout">@log.Status</span>
+                                }
+                            </td>
+                            <td class="small text-muted">@(log.Notes ?? "—")</td>
+                            <td class="text-end">
+                                @if (log.Status == CheckoutStatus.CheckedOut)
+                                {
+                                    <form asp-action="ReturnAsset" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="checkoutId" value="@log.Id" />
+                                        <input type="hidden" name="notes" value="Returned via Admin Audit" />
+                                        <button type="submit" class="btn btn-sm btn-outline-emerald">Mark Returned</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

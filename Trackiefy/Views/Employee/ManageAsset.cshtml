@@ -1,0 +1,60 @@
+@model Asset
+@{
+    ViewData["Title"] = $"Manage Asset - {Model.AssetTag}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold mb-0">Manage Asset — @Model.AssetTag</h2>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to Workspace
+            </a>
+        </div>
+
+        <div class="tf-card p-4">
+            <div class="p-3 rounded bg-light border mb-4">
+                <div class="small text-muted text-uppercase fw-semibold">Delegated Asset Management</div>
+                <div class="fs-5 fw-bold text-dark">@Model.AssetTag — @Model.AssetName</div>
+                <div class="small text-muted">@Model.CategoryName &bull; @Model.DepartmentName</div>
+            </div>
+
+            <form asp-action="ManageAsset" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label for="status" class="form-label fw-semibold small">Asset Status</label>
+                    <select id="status" name="status" class="form-select">
+                        @foreach (AssetStatus s in Enum.GetValues(typeof(AssetStatus)))
+                        {
+                            <option value="@s" selected="@(Model.Status == s)">@s</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="condition" class="form-label fw-semibold small">Physical Condition</label>
+                    <select id="condition" name="condition" class="form-select">
+                        @foreach (AssetCondition c in Enum.GetValues(typeof(AssetCondition)))
+                        {
+                            <option value="@c" selected="@(Model.Condition == c)">@c</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label for="description" class="form-label fw-semibold small">Description / Maintenance Notes</label>
+                    <textarea id="description" name="description" class="form-control" rows="3">@Model.Description</textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-light border">Cancel</a>
+                    <button type="submit" class="btn btn-emerald px-4">
+                        <i class="bi bi-check2-circle me-1"></i>Save Updates
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

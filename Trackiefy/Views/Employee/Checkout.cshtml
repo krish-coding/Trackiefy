@@ -1,0 +1,52 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = $"Checkout - {Model.AssetTag}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold mb-0">Checkout Asset</h2>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+        </div>
+
+        <div class="tf-card p-4">
+            <div class="p-3 rounded bg-light border mb-4">
+                <div class="small text-muted text-uppercase fw-semibold">Selected Equipment</div>
+                <div class="fs-5 fw-bold text-dark">@Model.AssetTag — @Model.AssetName</div>
+            </div>
+
+            <form asp-action="Checkout" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="AssetId" />
+                <input type="hidden" asp-for="AssetTag" />
+                <input type="hidden" asp-for="AssetName" />
+
+                <div class="mb-3">
+                    <label asp-for="ExpectedReturnDate" class="form-label fw-semibold small"></label>
+                    <input asp-for="ExpectedReturnDate" type="date" class="form-control" />
+                    <span asp-validation-for="ExpectedReturnDate" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Notes" class="form-label fw-semibold small"></label>
+                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Purpose of checkout or project assignment..."></textarea>
+                    <span asp-validation-for="Notes" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-light border">Cancel</a>
+                    <button type="submit" class="btn btn-emerald px-4">
+                        <i class="bi bi-check2-circle me-1"></i>Confirm Checkout
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

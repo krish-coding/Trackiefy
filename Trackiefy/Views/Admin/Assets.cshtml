@@ -1,0 +1,123 @@
+@model List<Asset>
+@{
+    ViewData["Title"] = "Asset Inventory";
+    var departments = ViewBag.Departments as List<Department> ?? new List<Department>();
+    var currentSearch = ViewBag.Search as string;
+    var currentStatus = ViewBag.Status as string;
+    int? currentDept = ViewBag.DepartmentId as int?;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Asset Inventory</h2>
+        <p class="text-muted mb-0">Filterable institutional catalog powered by ADO.NET Disconnected DataView.</p>
+    </div>
+    <a asp-action="CreateAsset" class="btn btn-emerald">
+        <i class="bi bi-plus-lg me-1"></i>Register New Asset
+    </a>
+</div>
+
+<!-- Offline DataView Filter Bar -->
+<div class="tf-card p-3 mb-4">
+    <form method="get" asp-action="Assets" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary mb-1">Search Tag or Name</label>
+            <input type="text" name="search" value="@currentSearch" class="form-control" placeholder="e.g. IT-LAP-001 or Dell" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold text-secondary mb-1">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                @foreach (var s in Enum.GetNames(typeof(AssetStatus)))
+                {
+                    <option value="@s" selected="@(currentStatus == s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold text-secondary mb-1">Department</label>
+            <select name="departmentId" class="form-select">
+                <option value="">All Departments</option>
+                @foreach (var d in departments)
+                {
+                    <option value="@d.Id" selected="@(currentDept == d.Id)">@d.DepartmentName</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-emerald flex-grow-1">Filter</button>
+            <a asp-action="Assets" class="btn btn-outline-secondary" title="Reset"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- Assets Table -->
+<div class="tf-card">
+    <div class="table-responsive">
+        <table class="table tf-table mb-0">
+            <thead>
+                <tr>
+                    <th>Asset Tag</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Department</th>
+                    <th>Condition</th>
+                    <th>Status</th>
+                    <th>Price</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">No assets match the current filter criteria.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var asset in Model)
+                    {
+                        var badgeClass = asset.Status switch
+                        {
+                            AssetStatus.Available => "badge-available",
+                            AssetStatus.CheckedOut => "badge-checkedout",
+                            AssetStatus.Maintenance => "badge-maintenance",
+                            _ => "badge-retired"
+                        };
+                        <tr>
+                            <td class="fw-bold text-dark">@asset.AssetTag</td>
+                            <td>
+                                <div class="fw-semibold text-dark">@asset.AssetName</div>
+                                @if (!string.IsNullOrEmpty(asset.Description))
+                                {
+                                    <div class="small text-muted text-truncate" style="max-width: 260px;">@asset.Description</div>
+                                }
+                            </td>
+                            <td>@asset.CategoryName</td>
+                            <td>@asset.DepartmentName</td>
+                            <td>@asset.Condition</td>
+                            <td><span class="badge @badgeClass">@asset.Status</span></td>
+                            <td>@(asset.PurchasePrice.HasValue ? string.Format(new System.Globalization.CultureInfo("en-IN"), "₹{0:N2}", asset.PurchasePrice.Value) : "—")</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="EditAsset" asp-route-id="@asset.Id" class="btn btn-sm btn-outline-emerald">
+                                        <i class="bi bi-pencil me-1"></i>Edit
+                                    </a>
+                                    <form asp-action="DeleteAsset" method="post" class="d-inline"
+                                          onsubmit="return confirm('Permanently delete @asset.AssetTag and its history?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@asset.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Asset">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

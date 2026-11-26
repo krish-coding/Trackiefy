@@ -1,0 +1,218 @@
+/* ============================================================
+   TRACKIEFY — Slate & Emerald Corporate Design System
+   ============================================================ */
+:root {
+  --tf-bg: #f8fafc;
+  --tf-surface: #ffffff;
+  --tf-surface-muted: #f1f5f9;
+  --tf-border: #e2e8f0;
+  --tf-slate-900: #0f172a;
+  --tf-slate-700: #334155;
+  --tf-slate-500: #64748b;
+  --tf-emerald-700: #047857;
+  --tf-emerald-600: #059669;
+  --tf-emerald-500: #10b981;
+  --tf-emerald-50: #ecfdf5;
+}
+
+html {
+  font-size: 15px;
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--tf-bg);
+  color: var(--tf-slate-900);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  margin-bottom: 1.5rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Navbar ── */
+.tf-navbar {
+  background-color: var(--tf-slate-900);
+  border-bottom: 3px solid var(--tf-emerald-600);
+}
+
+.tf-navbar .navbar-brand {
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tf-navbar .navbar-brand .brand-accent {
+  color: var(--tf-emerald-500);
+}
+
+.tf-navbar .nav-link {
+  color: #cbd5e1;
+  font-weight: 500;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.375rem;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.tf-navbar .nav-link:hover,
+.tf-navbar .nav-link.active {
+  color: #ffffff;
+  background-color: rgba(16, 185, 129, 0.15);
+}
+
+/* ── Cards ── */
+.tf-card {
+  background-color: var(--tf-surface);
+  border: 1px solid var(--tf-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.tf-card-header {
+  background-color: var(--tf-surface);
+  border-bottom: 1px solid var(--tf-border);
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+  color: var(--tf-slate-900);
+  border-top-left-radius: 0.75rem;
+  border-top-right-radius: 0.75rem;
+}
+
+/* ── Stat KPI Cards ── */
+.tf-stat-card {
+  background: var(--tf-surface);
+  border: 1px solid var(--tf-border);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tf-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+
+.tf-stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tf-slate-500);
+}
+
+.tf-stat-value {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--tf-slate-900);
+  line-height: 1.2;
+  margin-top: 0.25rem;
+}
+
+/* ── Buttons ── */
+.btn-emerald {
+  background-color: var(--tf-emerald-600);
+  border-color: var(--tf-emerald-600);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.btn-emerald:hover,
+.btn-emerald:focus {
+  background-color: var(--tf-emerald-700);
+  border-color: var(--tf-emerald-700);
+  color: #ffffff;
+}
+
+.btn-outline-emerald {
+  color: var(--tf-emerald-700);
+  border-color: var(--tf-emerald-600);
+  font-weight: 500;
+}
+
+.btn-outline-emerald:hover {
+  background-color: var(--tf-emerald-600);
+  color: #ffffff;
+}
+
+/* ── Focus Rings ── */
+.form-control:focus,
+.form-select:focus,
+.btn:focus {
+  border-color: var(--tf-emerald-500);
+  box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.2);
+}
+
+/* ── Tables ── */
+.tf-table thead th {
+  background-color: var(--tf-surface-muted);
+  color: var(--tf-slate-700);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--tf-border);
+  padding: 0.75rem 1rem;
+}
+
+.tf-table tbody td {
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--tf-border);
+  color: var(--tf-slate-700);
+}
+
+.tf-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* ── Status Badges ── */
+.badge-available {
+  background-color: var(--tf-emerald-50);
+  color: var(--tf-emerald-700);
+  border: 1px solid #a7f3d0;
+}
+
+.badge-checkedout {
+  background-color: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.badge-maintenance {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.badge-retired {
+  background-color: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+/* ── Footer ── */
+.tf-footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 56px;
+  line-height: 56px;
+  background-color: var(--tf-surface);
+  border-top: 1px solid var(--tf-border);
+  color: var(--tf-slate-500);
+  font-size: 0.85rem;
+}
+
+/* ── Live Pulse Dot ── */
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--tf-emerald-500);
+  animation: tf-pulse 2s infinite;
+}
+
+@keyframes tf-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}

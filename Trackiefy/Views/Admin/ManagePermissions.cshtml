@@ -1,0 +1,155 @@
+@model ManagePermissionsViewModel
+@{
+    ViewData["Title"] = "Manage Permissions";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Access Permissions — @Model.Employee.FullName</h2>
+        <p class="text-muted mb-0">
+            Username: <code>@Model.Employee.Username</code> &bull;
+            Department: <strong>@(Model.Employee.DepartmentName ?? "Unassigned")</strong>
+        </p>
+    </div>
+    <a asp-action="Employees" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Employees
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Department-Level Access -->
+    <div class="col-lg-5">
+        <div class="tf-card h-100">
+            <div class="tf-card-header">
+                <i class="bi bi-building me-2 text-success"></i>Department-Level Access
+            </div>
+            <div class="p-3">
+                <p class="small text-muted">
+                    Grants visibility and checkout access to <strong>all assets</strong> belonging to the selected department.
+                </p>
+
+                <form asp-action="GrantDepartmentPermission" method="post" class="row g-2 mb-4">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="userId" value="@Model.Employee.Id" />
+                    <div class="col-8">
+                        <select name="newDepartmentId" class="form-select form-select-sm" required>
+                            <option value="">-- Select Department --</option>
+                            @foreach (var d in Model.AllDepartments)
+                            {
+                                <option value="@d.Id">@d.DepartmentName (@d.DepartmentCode)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <button type="submit" class="btn btn-emerald btn-sm w-100">Grant Dept</button>
+                    </div>
+                </form>
+
+                <ul class="list-group list-group-flush">
+                    @if (!Model.DepartmentPermissions.Any())
+                    {
+                        <li class="list-group-item text-muted small px-0">No department-level permissions assigned.</li>
+                    }
+                    else
+                    {
+                        @foreach (var dp in Model.DepartmentPermissions)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <div class="fw-semibold text-dark">@dp.DepartmentName</div>
+                                    <div class="small text-muted">Granted @dp.GrantedAt.ToString("MMM dd, yyyy")</div>
+                                </div>
+                                <form asp-action="RevokeDepartmentPermission" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@Model.Employee.Id" />
+                                    <input type="hidden" name="departmentId" value="@dp.DepartmentId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Revoke</button>
+                                </form>
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Item-Level Access -->
+    <div class="col-lg-7">
+        <div class="tf-card h-100">
+            <div class="tf-card-header">
+                <i class="bi bi-key me-2 text-success"></i>Granular Item-Level Access
+            </div>
+            <div class="p-3">
+                <p class="small text-muted">
+                    Grants explicit access to an <strong>individual asset</strong> with a specific permission tier (View, Checkout, or Manage).
+                </p>
+
+                <form asp-action="GrantAssetPermission" method="post" class="row g-2 mb-4">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="userId" value="@Model.Employee.Id" />
+                    <div class="col-md-6">
+                        <select name="newAssetId" class="form-select form-select-sm" required>
+                            <option value="">-- Select Asset --</option>
+                            @foreach (var a in Model.AllAssets)
+                            {
+                                <option value="@a.Id">@a.AssetTag — @a.AssetName (@a.DepartmentName)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="newPermissionLevel" class="form-select form-select-sm">
+                            @foreach (var lvl in Enum.GetNames(typeof(PermissionLevel)))
+                            {
+                                <option value="@lvl">@lvl</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-emerald btn-sm w-100">Grant Item</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table tf-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Asset</th>
+                                <th>Tier</th>
+                                <th>Granted</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.AssetPermissions.Any())
+                            {
+                                <tr><td colspan="4" class="text-muted small text-center py-3">No item-level permissions assigned.</td></tr>
+                            }
+                            else
+                            {
+                                @foreach (var ap in Model.AssetPermissions)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="fw-semibold text-dark">@ap.AssetTag</span>
+                                            <div class="small text-muted">@ap.AssetName</div>
+                                        </td>
+                                        <td><span class="badge badge-available">@ap.PermissionLevel</span></td>
+                                        <td class="small">@ap.GrantedAt.ToString("MMM dd, yyyy")</td>
+                                        <td class="text-end">
+                                            <form asp-action="RevokeAssetPermission" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="userId" value="@Model.Employee.Id" />
+                                                <input type="hidden" name="assetId" value="@ap.AssetId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Revoke</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
